@@ -21,9 +21,9 @@ export function bedRect(i) {
 }
 
 /** Rectangles of the clickable panel rows, shared with input.js. */
-export function seedRowRect(k) { return { x: 14, y: 84 + k * 58, w: 186, h: 52 }; }
+export function seedRowRect(k) { return { x: 14, y: 80 + k * 50, w: 186, h: 46 }; }
 export function toolRect(tool) {
-  return tool === 'water' ? { x: 14, y: 330, w: 186, h: 44 } : { x: 14, y: 382, w: 186, h: 44 };
+  return tool === 'water' ? { x: 14, y: 284, w: 186, h: 38 } : { x: 14, y: 328, w: 186, h: 38 };
 }
 
 function roundRect(ctx, x, y, w, h, r) {
@@ -60,10 +60,10 @@ export function draw(ctx, game, mouse, now) {
     text(ctx, `A crop ${game.deadNote}!  −1 sun`, 699, 66, 17, '#ff9d86', 'center');
   }
   if (game.combo > 1 && game.phase === 'play') {
-    text(ctx, `COMBO ×${game.combo}`, 699, 512, 20, '#ffe066', 'center', 800);
+    text(ctx, `COMBO ×${game.combo}`, 699, 532, 20, '#ffe066', 'center', 800);
   }
   text(ctx, 'Keys 1–4 choose a seed · W water · H harvest · click a pest to shoo it · click a bed to use the tool in hand',
-    VIEW_W / 2, 724, 14, '#eaf7e2', 'center', 400);
+    VIEW_W / 2, 702, 14, '#eaf7e2', 'center', 400);
   if (game.phase === 'title') drawTitle(ctx, game, now);
   if (game.phase === 'dusk') drawDusk(ctx, game);
   if (game.phase === 'over') drawOver(ctx, game);
@@ -78,12 +78,6 @@ function drawBackdrop(ctx, game) {
   sky.addColorStop(1, mix(season.grass, '#2f6b2f', 0.35));
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-  // A low sun whose height follows the daylight left in the day.
-  const t = game.phase === 'play' ? 1 - game.dayClock / 40 : 0.65;
-  ctx.fillStyle = 'rgba(255, 214, 90, 0.9)';
-  ctx.beginPath();
-  ctx.arc(lerp(240, 1160, t), lerp(120, 66, t), 26, 0, Math.PI * 2);
-  ctx.fill();
 }
 
 function drawBed(ctx, game, i, now) {
@@ -230,9 +224,9 @@ function drawPest(ctx, pest, r, now) {
 
 function drawPanel(ctx, game) {
   ctx.fillStyle = 'rgba(38, 64, 32, 0.88)';
-  roundRect(ctx, 8, 66, 198, 640, 12);
+  roundRect(ctx, 8, 66, 198, 518, 12);
   ctx.fill();
-  text(ctx, 'SEED SACK', 107, 76 + 2, 15, '#ffe9a8', 'center', 800);
+  text(ctx, 'SEED SACK', 107, 76, 15, '#ffe9a8', 'center', 800);
   CROP_ORDER.forEach((type, k) => {
     const r = seedRowRect(k);
     const spec = CROPS[type];
@@ -243,14 +237,14 @@ function drawPanel(ctx, game) {
     if (selected) { ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2; ctx.stroke(); }
     // A seed packet: a coloured pouch with the crop's mark.
     ctx.fillStyle = spec.hue;
-    roundRect(ctx, r.x + 8, r.y + 8, 34, 36, 5);
+    roundRect(ctx, r.x + 8, r.y + 6, 34, 34, 5);
     ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.beginPath(); ctx.arc(r.x + 25, r.y + 26, 7, 0, Math.PI * 2); ctx.fill();
-    text(ctx, spec.name, r.x + 50, r.y + 17, 14, '#ffffff', 'left', 700);
-    text(ctx, `${spec.growDays}d · ${spec.value}c`, r.x + 50, r.y + 36, 12, '#cfe8c0', 'left', 400);
-    text(ctx, `×${game.seeds[type]}`, r.x + r.w - 10, r.y + 20, 16, '#ffe9a8', 'right', 800);
-    text(ctx, `[${k + 1}]`, r.x + r.w - 10, r.y + 39, 11, '#9fc48d', 'right', 400);
+    ctx.beginPath(); ctx.arc(r.x + 25, r.y + 23, 7, 0, Math.PI * 2); ctx.fill();
+    text(ctx, spec.name, r.x + 50, r.y + 15, 14, '#ffffff', 'left', 700);
+    text(ctx, `${spec.growDays}d · ${spec.value}c`, r.x + 50, r.y + 32, 12, '#cfe8c0', 'left', 400);
+    text(ctx, `×${game.seeds[type]}`, r.x + r.w - 10, r.y + 15, 16, '#ffe9a8', 'right', 800);
+    text(ctx, `[${k + 1}]`, r.x + r.w - 10, r.y + 33, 11, '#9fc48d', 'right', 400);
   });
   for (const tool of ['water', 'harvest']) {
     const r = toolRect(tool);
@@ -260,30 +254,30 @@ function drawPanel(ctx, game) {
     roundRect(ctx, r.x, r.y, r.w, r.h, 8);
     ctx.fill();
     if (active) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke(); }
-    text(ctx, tool === 'water' ? '💧 Watering Can  [W]' : '🧤 Harvest Gloves  [H]', r.x + 12, r.y + 23, 14, '#ffffff', 'left', 700);
+    text(ctx, tool === 'water' ? '💧 Watering Can  [W]' : '🧤 Harvest Gloves  [H]', r.x + 12, r.y + 20, 14, '#ffffff', 'left', 700);
   }
   // Quota box.
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
-  roundRect(ctx, 14, 438, 186, 74, 8);
+  roundRect(ctx, 14, 374, 186, 60, 8);
   ctx.fill();
-  text(ctx, `TODAY'S QUOTA`, 107, 454, 13, '#ffe9a8', 'center', 800);
+  text(ctx, `TODAY'S QUOTA`, 107, 388, 13, '#ffe9a8', 'center', 800);
   const q = game.quota();
   for (let i = 0; i < q; i += 1) {
     ctx.fillStyle = i < game.harvestedToday ? '#ffd94d' : 'rgba(255,255,255,0.25)';
-    ctx.beginPath(); ctx.arc(107 + (i - (q - 1) / 2) * 20, 478, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(107 + (i - (q - 1) / 2) * 20, 407, 6.5, 0, Math.PI * 2); ctx.fill();
   }
-  text(ctx, `${game.harvestedToday} of ${q} blooms picked`, 107, 500, 12, '#eaf7e2', 'center', 400);
+  text(ctx, `${game.harvestedToday} of ${q} blooms picked`, 107, 424, 12, '#eaf7e2', 'center', 400);
   // Harvest basket.
-  text(ctx, 'HARVEST BASKET', 107, 534, 15, '#ffe9a8', 'center', 800);
+  text(ctx, 'HARVEST BASKET', 107, 454, 15, '#ffe9a8', 'center', 800);
   CROP_ORDER.forEach((type, k) => {
-    const y = 556 + k * 24;
+    const y = 474 + k * 21;
     ctx.fillStyle = CROPS[type].hue;
     ctx.beginPath(); ctx.arc(30, y, 6, 0, Math.PI * 2); ctx.fill();
     text(ctx, CROPS[type].short, 44, y, 13, '#ffffff', 'left', 400);
     text(ctx, `×${game.basket[type]}`, 192, y, 14, '#ffe9a8', 'right', 700);
   });
-  text(ctx, `🪙 ${game.coins} coins earned`, 107, 668, 14, '#ffd94d', 'center', 700);
-  text(ctx, `Best combo ×${Math.max(1, game.bestCombo)}`, 107, 690, 12, '#cfe8c0', 'center', 400);
+  text(ctx, `🪙 ${game.coins} coins earned`, 107, 552, 14, '#ffd94d', 'center', 700);
+  text(ctx, `Best combo ×${Math.max(1, game.bestCombo)}`, 107, 571, 12, '#cfe8c0', 'center', 400);
 }
 
 function drawHud(ctx, game) {
@@ -307,7 +301,7 @@ function drawHud(ctx, game) {
 
 function drawDaylight(ctx, game) {
   const x = BED_X;
-  const w = BED_W * 4 + BED_GAP * 3;
+  const w = BED_W * 4 + BED_GAP * 3 - 82;
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   roundRect(ctx, x, 502, w, 10, 5);
   ctx.fill();
@@ -319,7 +313,7 @@ function drawDaylight(ctx, game) {
 
 /** The season calendar: twelve day cells, seasons banded, today ringed. */
 function drawCalendar(ctx, game) {
-  const y = 548;
+  const y = 592;
   const h = 84;
   ctx.fillStyle = 'rgba(30, 48, 26, 0.88)';
   roundRect(ctx, 8, y, VIEW_W - 16, h, 12);

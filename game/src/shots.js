@@ -95,6 +95,7 @@ export function buildShotScene(name, seed) {
     sow(garden, 5, 'moonmelon', 1, 48, 30);
     sow(garden, 7, 'radish', 0.25, 28);
     sow(garden, 9, 'marigold', 0.55, 33);
+    mouse.x = 1140; mouse.y = 700;
     return { garden, mouse };
   }
 
@@ -114,5 +115,6 @@ export function buildShotScene(name, seed) {
   sow(garden, 6, 'radish', 1, 62, 5);
   sow(garden, 8, 'moonmelon', 0.45, 90);
   sow(garden, 9, 'pepper', 0.6, 55);
+  mouse.x = 1140; mouse.y = 700; // the can rests in the corner, out of the title's way
   return { garden, mouse };
 }
